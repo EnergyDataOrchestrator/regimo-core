@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [tool.uv.sources]
-fuseki-proto-tool = { path = "../infrastructure/fuseki-proto/tool", editable = true }
+fuseki-proto-tool = { workspace = true }
 
 [project.optional-dependencies]
 dev = [

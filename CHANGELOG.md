@@ -3,7 +3,7 @@
 All notable changes to `regimo-core` are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/); versioning: SemVer.
 
-## [Unreleased]
+## [0.4.3] - 2026-12-04
 
 ### Added
 - Reactive socket dispatch (Phase-3 socket framework): `Socket.handle(topic, payload)` dispatches an incoming bus event to the handler attached to the matching ingest map — loud on unregistered sockets, unknown ingest topics and handler-less subscriptions; handler exceptions propagate to the consuming loop. Handlers attach via `ingests(..., handler=...)` or the new `Socket.handles(topic, handler)` (must happen while the socket is still `declared`, so the registry snapshot stays consistent).

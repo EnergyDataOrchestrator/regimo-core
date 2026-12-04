@@ -5,6 +5,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/); versioning: SemVer.
 
 ## [Unreleased]
 
+### Added
+- Reactive socket dispatch (Phase-3 socket framework): `Socket.handle(topic, payload)` dispatches an incoming bus event to the handler attached to the matching ingest map — loud on unregistered sockets, unknown ingest topics and handler-less subscriptions; handler exceptions propagate to the consuming loop. Handlers attach via `ingests(..., handler=...)` or the new `Socket.handles(topic, handler)` (must happen while the socket is still `declared`, so the registry snapshot stays consistent).
+- Declarative `socket-sms` identity in the communication model (second socket, proves the registry generalises beyond regimo-core; routes follow with the SMS adapter work).
+
 ### Changed
 - **BREAKING (wire contract):** bus `schema_id` `madmp-lightmodel` renamed to `madmp-edo` (DDD Phase 1 language alignment) — pub/sub registry topic `edo.dmp.v1`, notification registry, `MessageHeader` docstring; messages published with the old `schema_id` are no longer contract-matching.
 

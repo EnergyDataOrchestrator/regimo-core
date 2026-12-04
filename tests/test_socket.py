@@ -83,6 +83,92 @@ def test_ingest_handler_reaches_registry() -> None:
     assert subs[0].handler is handler
 
 
+# -- reactive dispatch ----------------------------------------------------------
+
+
+def test_handle_dispatches_to_ingest_handler() -> None:
+    seen: List[Dict[str, Any]] = []
+    socket = (make_socket()
+              .ingests("edo.test.v1", spec_ref="answers__to__madmp",
+                       handler=seen.append)
+              .register(make_registry()))
+    result = socket.handle("edo.test.v1", {"project_id": "4"})
+    assert seen == [{"project_id": "4"}]
+    assert result is None  # list.append returns None, passed through
+
+
+def test_handle_returns_handler_result() -> None:
+    def rpc(payload: Dict[str, Any]) -> Dict[str, Any]:
+        return {"echo": payload}
+
+    socket = make_socket().ingests("edo.test.v1", handler=rpc).register(
+        make_registry())
+    assert socket.handle("edo.test.v1", {"q": 1}) == {"echo": {"q": 1}}
+
+
+def test_handle_on_unknown_ingest_topic_is_loud() -> None:
+    socket = make_socket().ingests("edo.test.v1", handler=lambda p: p).register(
+        make_registry())
+    with pytest.raises(SocketError, match="no ingest map for topic"):
+        socket.handle("edo.other.v1", {})
+
+
+def test_handle_without_handler_is_loud() -> None:
+    socket = make_socket().ingests("edo.test.v1").register(make_registry())
+    with pytest.raises(SocketError, match="without a handler"):
+        socket.handle("edo.test.v1", {})
+
+
+def test_handle_before_register_is_loud() -> None:
+    socket = make_socket().ingests("edo.test.v1", handler=lambda p: p)
+    with pytest.raises(SocketError, match="not registered"):
+        socket.handle("edo.test.v1", {})
+
+
+def test_handler_exception_propagates_to_consuming_loop() -> None:
+    def broken(payload: Dict[str, Any]) -> None:
+        raise ValueError("external system rejected the call")
+
+    socket = make_socket().ingests("edo.test.v1", handler=broken).register(
+        make_registry())
+    with pytest.raises(ValueError, match="external system"):
+        socket.handle("edo.test.v1", {})
+
+
+# -- handler attachment ---------------------------------------------------------
+
+
+def test_handles_attaches_handler_to_declared_ingest() -> None:
+    socket = (make_socket().ingests("edo.test.v1", spec_ref="answers__to__madmp")
+              .handles("edo.test.v1", lambda p: p)
+              .register(make_registry()))
+    assert socket.ingest_maps()[0].handler is not None
+    assert socket.handle("edo.test.v1", {"x": 1}) == {"x": 1}
+
+
+def test_handles_on_undeclared_ingest_is_loud() -> None:
+    socket = make_socket().emits("edo.test.v1")
+    with pytest.raises(SocketError, match="no ingest map for topic"):
+        socket.handles("edo.test.v1", lambda p: p)
+
+
+def test_handles_after_register_is_loud() -> None:
+    socket = make_socket().ingests("edo.test.v1", handler=lambda p: p).register(
+        make_registry())
+    with pytest.raises(SocketError, match="declare handlers before register"):
+        socket.handles("edo.test.v1", lambda p: p)
+
+
+def test_handler_reaches_registry_via_handles() -> None:
+    def handler(payload: Dict[str, Any]) -> None:
+        return None
+
+    registry = make_registry()
+    make_socket().ingests("edo.test.v1").handles("edo.test.v1", handler).register(
+        registry)
+    assert registry.subscriptions("socket-test")[0].handler is handler
+
+
 # -- registration ---------------------------------------------------------------
 
 def test_register_declares_routes_in_registry() -> None:

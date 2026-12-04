@@ -21,14 +21,17 @@ accepts any header-aware client (e.g. :class:`regimo_core.lib.bus.BusClient`)
 and builds the ontology-aware :class:`~regimo_core.interfaces.message.MessageHeader`
 from the socket identity plus the topic's declared ``schema_id``.
 
-Handler dispatch on ingest is deliberately *not* wired here: subscriptions
-are declared (and validated) against the registry today; consuming loops and
-remote procedure calls are a Phase-3 step.
+The reactive half is :meth:`Socket.handle`: an incoming bus event is
+dispatched to the handler attached to the matching ingest map (a remote
+procedure call on the external system behind the socket). Handlers must be
+attached while the socket is still ``declared`` — the registry keeps a
+consistent snapshot of the communication model, so mutating a subscription
+after registration is a loud :class:`SocketError`, not a silent drift.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Callable, Dict, List, Optional
 
 from regimo_core.interfaces.message import MessageHeader
@@ -70,8 +73,9 @@ class IngestMap:
     """One consumed topic.
 
     ``spec_ref`` names the transformation applied to incoming payloads on the
-    way towards the internal representation. ``handler`` is optional — the
-    registry stores it today, dispatch is a Phase-3 step (see module doc).
+    way towards the internal representation. ``handler`` is the reactive half:
+    the callable invoked by :meth:`Socket.handle` when an event arrives on
+    this topic (attach via ``ingests(..., handler=...)`` or :meth:`Socket.handles`).
     """
 
     topic: str
@@ -156,6 +160,51 @@ class Socket:
         self._ingest[topic] = IngestMap(topic=topic, spec_ref=spec_ref,
                                         handler=handler)
         return self
+
+    def handles(self, topic: str,
+                handler: Callable[[Dict[str, Any]], Any]) -> "Socket":
+        """Attach (or replace) the reactive handler of a declared ingest map.
+
+        The registry keeps a consistent snapshot of the communication model,
+        so handlers must be attached while the socket is still ``declared``;
+        after :meth:`register` this is a loud :class:`SocketError`.
+        """
+        if self._registry is not None:
+            raise SocketError(
+                f"socket {self.socket_id} is already registered; declare "
+                f"handlers before register(registry)")
+        ingest = self._ingest.get(topic)
+        if ingest is None:
+            raise SocketError(
+                f"socket {self.socket_id} has no ingest map for topic {topic!r} "
+                f"(declared ingests: {sorted(self._ingest) or 'none'})")
+        self._ingest[topic] = replace(ingest, handler=handler)
+        return self
+
+    # -- reactive dispatch ----------------------------------------------------
+
+    def handle(self, topic: str, payload: Dict[str, Any]) -> Any:
+        """Dispatch an incoming bus event to the matching ingest handler.
+
+        This is the receiving counterpart of :meth:`publish` and stays
+        transport-free: the consuming loop (Kafka or tests) receives the raw
+        event and hands it over here. Loud on every mis-wiring — an unknown
+        topic, a handler-less subscription or an unregistered socket raises
+        :class:`SocketError` instead of silently dropping the event. The
+        handler's return value is passed through to the caller (the consuming
+        loop decides whether it becomes a reply publication).
+        """
+        self._require_registered()
+        ingest = self._ingest.get(topic)
+        if ingest is None:
+            raise SocketError(
+                f"socket {self.socket_id} has no ingest map for topic {topic!r} "
+                f"(declared ingests: {sorted(self._ingest) or 'none'})")
+        if ingest.handler is None:
+            raise SocketError(
+                f"socket {self.socket_id} subscribes to {topic!r} without a "
+                f"handler; attach one with handles({topic!r}, handler)")
+        return ingest.handler(payload)
 
     # -- registration ---------------------------------------------------------
 

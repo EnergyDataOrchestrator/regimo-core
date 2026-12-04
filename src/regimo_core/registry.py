@@ -19,7 +19,8 @@ top — publishing or subscribing on an undeclared topic is a loud
 can be serialised (``to_dict``/``from_dict``) for CLI/TUI browsers and tests.
 
 Handlers on :class:`Subscription` are optional so the registry works for pure
-introspection today; dispatch through registered handlers is a Phase-3 step.
+introspection; reactive dispatch through the attached handlers lives in
+:meth:`regimo_core.socket.Socket.handle`.
 """
 
 from __future__ import annotations
@@ -225,6 +226,19 @@ def communication_model() -> PubSubRegistry:
             socket_id="socket-ux",
             name="socket-ux",
             description="Ontology-aware socket presenting the API for the front end.",
+        )
+    )
+    # Declarative-only second socket (proves the registry generalises beyond
+    # regimo-core): routes are declared when the SMS adapter work starts.
+    registry.register_socket(
+        SocketSpec(
+            socket_id="socket-sms",
+            name="socket-sms",
+            description=(
+                "Ontology-aware adapter for the Sensor Management System (SMS): "
+                "ingests device/property descriptions (CF1-005/CF1-010), emits "
+                "regimo-enriched sensor metadata."
+            ),
         )
     )
     registry.declare_topic(

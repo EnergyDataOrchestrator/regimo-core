@@ -136,3 +136,20 @@ def test_events_declared_in_communication_model() -> None:
     # socket-ux consumes every declared edo.* topic (CF1-012 pattern)
     for topic in model.topics():
         assert "socket-ux" in model.subscribers(topic.name)
+
+
+def test_sms_socket_declared_declaratively() -> None:
+    """Second socket proves the registry generalises beyond regimo-core.
+
+    Declarative-only: identity in the registry, routes come with the SMS
+    adapter work itself (no invented API facts).
+    """
+    from regimo_core.sync import events
+
+    model = events.COMMUNICATION_MODEL
+    sms = model.sockets()
+    sms_ids = {s.socket_id for s in sms}
+    assert {"regimo-core", "socket-ux", "socket-sms"} <= sms_ids
+    # no routes yet — declarative-only
+    assert model.publications("socket-sms") == []
+    assert model.subscriptions("socket-sms") == []

@@ -3,6 +3,11 @@
 All notable changes to `regimo-core` are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/); versioning: SemVer.
 
+## [Unreleased]
+
+### Changed
+- **BREAKING (wire contract):** bus `schema_id` `madmp-lightmodel` renamed to `madmp-edo` (DDD Phase 1 language alignment) — pub/sub registry topic `edo.dmp.v1`, notification registry, `MessageHeader` docstring; messages published with the old `schema_id` are no longer contract-matching.
+
 ## [0.4.2] - 2026-12-04
 
 Content-neutral harmonisation release (REL-004 patch cut): aligns the repository on tag `v0.4.2`; no functional changes since v0.4.0.

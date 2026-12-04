@@ -72,7 +72,7 @@ def test_topic_is_declared_in_the_communication_model() -> None:
 def test_dmp_is_the_first_registered_kind() -> None:
     registry = notification_registry()
     dmp = registry.kind("dmp")
-    assert dmp.schema_id == "madmp-lightmodel"
+    assert dmp.schema_id == "madmp-edo"
     assert dmp.topic == "edo.dmp.v1"
     assert [s.notification_id for s in registry.kinds()] == ["dmp"]
 
@@ -85,7 +85,7 @@ def test_unknown_kind_is_loud() -> None:
 def test_duplicate_kind_is_loud() -> None:
     registry = NotificationRegistry()
     spec = NotificationSpec(notification_id="dmp", name="DMP",
-                            schema_id="madmp-lightmodel", topic="edo.dmp.v1")
+                            schema_id="madmp-edo", topic="edo.dmp.v1")
     registry.register(spec)
     with pytest.raises(NotificationError, match="already registered"):
         registry.register(spec)

@@ -13,10 +13,10 @@ def _header() -> MessageHeader:
     return MessageHeader(
         socket_id="socket-rdmo",
         project_id="4",
-        schema_id="madmp-lightmodel",
+        schema_id="madmp-edo",
         ontology_uri="https://github.com/EnergyDataOrchestrator/regimo-ontology",
         timestamp="2026-11-18T12:00:00+00:00",
-        lineage="socket-rdmo#4 -> madmp-exporter -> madmp-lightmodel",
+        lineage="socket-rdmo#4 -> madmp-exporter -> madmp-edo",
     )
 
 

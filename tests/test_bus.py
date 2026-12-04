@@ -27,9 +27,9 @@ def _header() -> MessageHeader:
     return MessageHeader.from_time(
         socket_id="socket-rdmo",
         project_id="4",
-        schema_id="madmp-lightmodel",
+        schema_id="madmp-edo",
         ontology_uri="https://github.com/EnergyDataOrchestrator/regimo-ontology",
-        lineage="socket-rdmo#4 -> madmp-exporter -> madmp-lightmodel",
+        lineage="socket-rdmo#4 -> madmp-exporter -> madmp-edo",
     )
 
 
@@ -190,4 +190,4 @@ def test_maDMP_round_trip_on_live_broker(tmp_path) -> None:
     header_dict = msg["header"].to_dict()
     assert header_dict["socket_id"] == "socket-rdmo"
     assert header_dict["project_id"] == "4"
-    assert header_dict["schema_id"] == "madmp-lightmodel"
+    assert header_dict["schema_id"] == "madmp-edo"

@@ -244,7 +244,7 @@ def communication_model() -> PubSubRegistry:
     registry.declare_topic(
         TopicSpec(
             name="edo.dmp.v1",
-            schema_id="madmp-lightmodel",
+            schema_id="madmp-edo",
             description="maDMP first payload (CF1-001 round trip).",
         )
     )

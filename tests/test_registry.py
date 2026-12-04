@@ -24,7 +24,7 @@ def registry() -> PubSubRegistry:
     r.declare_topic(
         TopicSpec(name="edo.projects.v1", schema_id="edo.projects.v1")
     )
-    r.declare_topic(TopicSpec(name="edo.dmp.v1", schema_id="madmp-lightmodel"))
+    r.declare_topic(TopicSpec(name="edo.dmp.v1", schema_id="madmp-edo"))
     return r
 
 

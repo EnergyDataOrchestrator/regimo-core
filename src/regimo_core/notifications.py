@@ -29,7 +29,7 @@ class NotificationSpec:
 
     notification_id: str          # e.g. "dmp"
     name: str
-    schema_id: str                # e.g. "madmp-lightmodel"
+    schema_id: str                # e.g. "madmp-edo"
     topic: str                    # e.g. "edo.dmp.v1"
     description: str = ""
 
@@ -91,7 +91,7 @@ def notification_registry() -> NotificationRegistry:
     registry.register(NotificationSpec(
         notification_id="dmp",
         name="Data Management Plan",
-        schema_id="madmp-lightmodel",
+        schema_id="madmp-edo",
         topic="edo.dmp.v1",
         description=(
             "A collection of statements defining the plan for an assay, a "

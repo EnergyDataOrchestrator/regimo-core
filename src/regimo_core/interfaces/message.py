@@ -14,7 +14,7 @@ Headers (all UTF-8 strings):
     Business identifier the payload belongs to (e.g. the source project).
 ``schema_id``
     Identifier of the schema/version the payload conforms to, e.g.
-    ``madmp-lightmodel`` or ``https://doi.org/10.5281/zenodo.XXXXX``.
+    ``madmp-edo`` or ``https://doi.org/10.5281/zenodo.XXXXX``.
 ``timestamp``
     ISO-8601 UTC timestamp of publication (RFC 3339), used for sync.
 ``lineage``

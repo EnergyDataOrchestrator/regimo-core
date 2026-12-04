@@ -248,8 +248,19 @@ def communication_model() -> PubSubRegistry:
             description="maDMP first payload (CF1-001 round trip).",
         )
     )
+    registry.declare_topic(
+        TopicSpec(
+            name="edo.transformations.v1",
+            schema_id="edo.transformations.v1",
+            description=(
+                "Transformation verification events (Phase 3): one event per "
+                "round-trip crate that updates a transformation's verify status."
+            ),
+        )
+    )
     registry.publish_route("regimo-core", "edo.projects.v1")
     registry.publish_route("regimo-core", "edo.sync.v1")
-    for topic in ("edo.projects.v1", "edo.sync.v1", "edo.dmp.v1"):
+    for topic in ("edo.projects.v1", "edo.sync.v1", "edo.dmp.v1",
+                  "edo.transformations.v1"):
         registry.subscribe("socket-ux", topic)
     return registry

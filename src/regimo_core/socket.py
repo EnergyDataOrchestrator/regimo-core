@@ -105,6 +105,29 @@ class Socket:
         self._ingest: Dict[str, IngestMap] = {}
         self._registry: Optional[PubSubRegistry] = None
 
+    # -- aggregate lifecycle (Phase 3) ------------------------------------------
+
+    class State:
+        """Aggregate lifecycle: declared (maps wired) → registered."""
+
+        DECLARED = "declared"
+        REGISTERED = "registered"
+
+    @property
+    def state(self) -> str:
+        """``declared`` until :meth:`register` succeeds, then ``registered``."""
+        return self.State.REGISTERED if self._registry is not None \
+            else self.State.DECLARED
+
+    def subscriptions(self) -> List[IngestMap]:
+        """The declared subscriptions (identity + maps + subscriptions in
+        ONE boundary); empty until :meth:`ingests` declares them."""
+        return self.ingest_maps()
+
+    def assert_registered(self) -> None:
+        """Loud precondition for any bus interaction."""
+        self._require_registered()
+
     # -- fluent wiring --------------------------------------------------------
 
     @property

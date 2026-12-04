@@ -119,3 +119,20 @@ def test_queries_validate_known_socket(registry: PubSubRegistry) -> None:
         registry.publications("socket-nope")
     with pytest.raises(RegistryError, match="unknown socket"):
         registry.subscriptions("socket-nope")
+
+
+def test_events_declared_in_communication_model() -> None:
+    """regimo-core is the first registered socket (Phase 2 migration)."""
+    from regimo_core.sync import events
+
+    model = events.COMMUNICATION_MODEL
+    assert model.topic(events.PROJECTS_TOPIC).schema_id == events.SCHEMA_ID
+    assert model.topic(events.SYNC_TOPIC).schema_id == "edo.sync.v1"
+    # regimo-core publishes both sync topics
+    assert {p.topic for p in model.publications("regimo-core")} == {
+        events.PROJECTS_TOPIC,
+        events.SYNC_TOPIC,
+    }
+    # socket-ux consumes every declared edo.* topic (CF1-012 pattern)
+    for topic in model.topics():
+        assert "socket-ux" in model.subscribers(topic.name)

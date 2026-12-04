@@ -137,6 +137,10 @@ class PubSubRegistry:
     def topics(self) -> List[TopicSpec]:
         return list(self._topics.values())
 
+    def topic(self, name: str) -> TopicSpec:
+        """Look up one declared topic by name (loud on unknown names)."""
+        return self._require_topic(name)
+
     def publications(self, socket_id: Optional[str] = None) -> List[Publication]:
         pubs = list(self._publications)
         if socket_id is not None:
@@ -197,3 +201,55 @@ class PubSubRegistry:
         if spec is None:
             raise RegistryError(f"unknown topic: {topic}")
         return spec
+
+
+def communication_model() -> PubSubRegistry:
+    r"""The bus communication model declared by regimo-core (Phase 2).
+
+    regimo-core is the first registered socket: it publishes the RDMO sync
+    events and every socket with the ``^edo\.`` topic pattern consumes them
+    (notably socket-ux, CF1-012). ``edo.dmp.v1`` carries the maDMP first
+    payload (CF1-001); its producers/consumers are declared by the sockets
+    that participate in that round trip, not here.
+    """
+    registry = PubSubRegistry()
+    registry.register_socket(
+        SocketSpec(
+            socket_id="regimo-core",
+            name="regimo-core",
+            description="Shared engine: RDMO pull, transform, Fuseki store, events.",
+        )
+    )
+    registry.register_socket(
+        SocketSpec(
+            socket_id="socket-ux",
+            name="socket-ux",
+            description="Ontology-aware socket presenting the API for the front end.",
+        )
+    )
+    registry.declare_topic(
+        TopicSpec(
+            name="edo.projects.v1",
+            schema_id="edo.projects.v1",
+            description="Project lifecycle events of the RDMO pull (created/updated/removed).",
+        )
+    )
+    registry.declare_topic(
+        TopicSpec(
+            name="edo.sync.v1",
+            schema_id="edo.sync.v1",
+            description="Sync-round diagnostics: one heartbeat event per engine round.",
+        )
+    )
+    registry.declare_topic(
+        TopicSpec(
+            name="edo.dmp.v1",
+            schema_id="madmp-lightmodel",
+            description="maDMP first payload (CF1-001 round trip).",
+        )
+    )
+    registry.publish_route("regimo-core", "edo.projects.v1")
+    registry.publish_route("regimo-core", "edo.sync.v1")
+    for topic in ("edo.projects.v1", "edo.sync.v1", "edo.dmp.v1"):
+        registry.subscribe("socket-ux", topic)
+    return registry

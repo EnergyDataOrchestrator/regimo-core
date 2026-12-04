@@ -13,20 +13,28 @@ from dataclasses import dataclass
 from typing import Any, Literal, Optional
 
 from regimo_core.interfaces.message import MessageHeader
+from regimo_core.registry import communication_model
 
-#: Topic for project lifecycle events of the RDMO pull.
-PROJECTS_TOPIC = "edo.projects.v1"
+#: The declarative communication model of the bus (Phase 2, DDD refactoring):
+#: regimo-core is the first registered socket; ``edo.projects.v1`` and
+#: ``edo.sync.v1`` are declared topics it publishes, socket-ux consumes them.
+COMMUNICATION_MODEL = communication_model()
+
+#: Topic for project lifecycle events of the RDMO pull (declared in
+#: :data:`COMMUNICATION_MODEL` — the registry is the single source).
+PROJECTS_TOPIC = COMMUNICATION_MODEL.topic("edo.projects.v1").name
 
 #: Topic for sync-round diagnostics: one event per engine round (a heartbeat
 #: with the round's outcome), so the UI can show that the sync is alive and
-#: what it skipped — not only what it changed.
-SYNC_TOPIC = "edo.sync.v1"
+#: what it skipped — not only what it changed. Declared in
+#: :data:`COMMUNICATION_MODEL`.
+SYNC_TOPIC = COMMUNICATION_MODEL.topic("edo.sync.v1").name
 
 #: socket_id of this component in the message headers.
 SOCKET_ID = "regimo-core"
 
-#: schema_id carried in the message headers.
-SCHEMA_ID = "edo.projects.v1"
+#: schema_id carried in the message headers (declared with the topic).
+SCHEMA_ID = COMMUNICATION_MODEL.topic("edo.projects.v1").schema_id
 
 EventKind = Literal["project.created", "project.updated", "project.removed"]
 

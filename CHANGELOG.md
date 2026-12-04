@@ -3,6 +3,10 @@
 All notable changes to `regimo-core` are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/); versioning: SemVer.
 
+## [0.4.2] - 2026-12-04
+
+Content-neutral harmonisation release (REL-004 patch cut): aligns the repository on tag `v0.4.2`; no functional changes since v0.4.0.
+
 ## [0.2.0] - 2026-11-23
 
 ### Added

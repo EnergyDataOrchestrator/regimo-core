@@ -13,6 +13,7 @@ from regimo_core.registry import (
     SocketSpec,
     Subscription,
     TopicSpec,
+    communication_model,
 )
 
 
@@ -136,6 +137,16 @@ def test_events_declared_in_communication_model() -> None:
     # socket-ux consumes every declared edo.* topic (CF1-012 pattern)
     for topic in model.topics():
         assert "socket-ux" in model.subscribers(topic.name)
+
+
+def test_crate_topic_declared_in_communication_model() -> None:
+    """socket-ux's crate announcements are on-model (no off-model publish)."""
+    model = communication_model()
+    topic = model.topic("edo.crate.v1")
+    assert topic.schema_id == "ro-crate-1.1"
+    # socket-ux is the publisher; per CF1-012 it also consumes every topic
+    assert "edo.crate.v1" in {p.topic for p in model.publications("socket-ux")}
+    assert "socket-ux" in model.subscribers("edo.crate.v1")
 
 
 def test_sms_socket_declared_declaratively() -> None:

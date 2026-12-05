@@ -272,9 +272,23 @@ def communication_model() -> PubSubRegistry:
             ),
         )
     )
+    # socket-ux announces served/committed RO-Crates here (CF3 entry points);
+    # the payloads are RO-Crate 1.1 documents (schema_id matches the header
+    # socket-ux already sends on this topic).
+    registry.declare_topic(
+        TopicSpec(
+            name="edo.crate.v1",
+            schema_id="ro-crate-1.1",
+            description=(
+                "RO-Crate announcements of socket-ux: crate.served on GET, "
+                "crate.committed after an optimistic-concurrency commit."
+            ),
+        )
+    )
     registry.publish_route("regimo-core", "edo.projects.v1")
     registry.publish_route("regimo-core", "edo.sync.v1")
+    registry.publish_route("socket-ux", "edo.crate.v1")
     for topic in ("edo.projects.v1", "edo.sync.v1", "edo.dmp.v1",
-                  "edo.transformations.v1"):
+                  "edo.transformations.v1", "edo.crate.v1"):
         registry.subscribe("socket-ux", topic)
     return registry

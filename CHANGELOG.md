@@ -3,6 +3,14 @@
 All notable changes to `regimo-core` are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/); versioning: SemVer.
 
+## [Unreleased]
+
+### Added
+- `edo.crate.v1` declared in the pub/sub registry (schema_id `ro-crate-1.1`): publish route `socket-ux → edo.crate.v1` and the socket-ux subscription close the last undeclared wire contract — round-trip crate broadcasts are now part of the communication model SSOT (CF1-012 pattern).
+
+### Fixed
+- Pyright diagnostics: `TransformFn` typed as `Callable[..., tuple[str, dict]]` in the sync engine, JSON loader filters non-dict entries, unused imports removed (`cli.py`, `notifications.py`, `registry.py`).
+
 ## [0.4.3] - 2026-12-04
 
 ### Added

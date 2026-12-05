@@ -25,7 +25,7 @@ introspection; reactive dispatch through the attached handlers lives in
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional
 
 

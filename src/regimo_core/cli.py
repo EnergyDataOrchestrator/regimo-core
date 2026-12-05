@@ -20,7 +20,7 @@ from regimo_core.lib.fuseki import DEFAULT_DATASET, DEFAULT_FUSEKI_URL, DEFAULT_
     DEFAULT_USER, FusekiStore
 from regimo_core.lib.rdmo import DEFAULT_RDMO_URL, RDMOClient
 from regimo_core.sync.engine import SyncEngine
-from regimo_core.sync.events import PROJECTS_TOPIC, optional_bus_publisher
+from regimo_core.sync.events import optional_bus_publisher
 from regimo_core.sync.state import SyncState
 
 LOGGER_NAME = "regimo_core"
@@ -115,15 +115,13 @@ def sync(rdmo_url, token, fuseki_url, dataset, fuseki_user, fuseki_password,
     click.echo(f"regimo-core sync: rdmo={rdmo_url} fuseki={fuseki_url}/{dataset} "
                f"kafka={kafka_servers or '(disabled)'}")
     while True:
-        result = _run_round(engine, dataset)
+        _run_round(engine, dataset)
         if not run_loop:
             break
         time.sleep(interval)
 
 
 def _run_round(engine: SyncEngine, dataset: str) -> None:
-    from regimo_core.sync.transform import TransformError
-
     try:
         result = engine.run_once()
     except Exception as exc:

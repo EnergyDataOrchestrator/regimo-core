@@ -41,9 +41,12 @@ from regimo_core.sync.state import ProjectState, SyncState
 
 logger = logging.getLogger(__name__)
 
-#: Callable turning ``{"dmp": ...}`` into ``(turtle, meta)``; provided by
-#: :mod:`regimo_core.sync.transform` (wrapping fuseki-proto).
-TransformFn = Callable[[dict], "tuple[str, dict]"]
+#: Callable turning a maDMP document (plus optional SMS extras and column
+#: config) into ``(turtle, meta)``; provided by
+#: :mod:`regimo_core.sync.transform` (wrapping fuseki-proto). The engine
+#: probes ``columns`` support via ``inspect.signature`` (line 178), so the
+#: declared type must stay arity-agnostic.
+TransformFn = Callable[..., "tuple[str, dict]"]
 
 
 def madmp_digest(document: dict[str, Any], extras_bytes: bytes = b"") -> str:
@@ -255,7 +258,7 @@ class SyncEngine:
         """
         paths = self._sms_extras_paths(project_id)
         device = _load_json(paths[0]) if paths and paths[0] else None
-        properties = [_load_json(p) for p in paths[1:]]
+        properties = [_load_json(p) for p in paths[1:] if p]
         if device is None and not properties:
             return None, [], []
         logger.info("project %s: SMS extras (device=%s, properties=%d)",
